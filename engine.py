@@ -313,12 +313,13 @@ class CorrelationEngine:
                             e.event_type, e.source_file, e.source_line),
         )
         seen: dict[str, ThreatEvent] = {}
-        duplicate_log: dict[str, int] = {}
+        duplicate_log: dict[str, tuple[int, str]] = {}
         deduped: list[ThreatEvent] = []
         for ev in ordered:
             h = ev.content_hash
             if h in seen:
-                duplicate_log[h] = duplicate_log.get(h, 0) + 1
+                prev_count, _ = duplicate_log.get(h, (0, ev.vendor_id))
+                duplicate_log[h] = (prev_count + 1, ev.vendor_id)
                 self.logger.info(
                     "DUPLICATE IGNORED (content_hash=%s): %s @ %s from %s:%d",
                     h[:12], ev.vendor_id, ev.timestamp_iso, ev.source_file, ev.source_line,
@@ -431,7 +432,7 @@ class CorrelationEngine:
             "final_risk_level": state.current_risk_level,
             "final_risk_score": state.current_risk_score,
             "last_updated": state.last_updated,
-            "duplicates_ignored": sum(v for v in duplicate_log.values()),
+            "duplicates_ignored": sum(count for h, (count, vid) in duplicate_log.items() if vid == vendor_id),
         }
 
     # ---- conflict resolution -----------------------------------------

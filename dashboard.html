@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentinelCore — Advanced Threat Intelligence</title>
+<style>
+/* ================================================================
+   RESET & PALETTE: OBSIDIAN & CYAN (Solid, Matte, No Glassmorphism)
+   ================================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Matte Solid Theme (No glass) */
+  --bg-app: #08090a;          /* Deepest black/grey for app background */
+  --bg-panel: #111316;        /* Solid dark panel */
+  --bg-panel-hover: #191c20;  
+  --bg-sidebar: #0d0f12;      /* Distinct sidebar color */
+  --border-subtle: #22262b;
+  --border-focus: #45a29e;
+  
+  --text-main: #d1d5db;
+  --text-muted: #8792a3;
+  --text-bright: #ffffff;
+  
+  /* Dual Accent Colors */
+  --accent-cyan: #66fcf1;
+  --accent-teal: #45a29e;
+  
+  /* Status Colors (Muted but distinct) */
+  --risk-low: #10b981;
+  --risk-low-bg: #063c29;
+  --risk-med: #f59e0b;
+  --risk-med-bg: #4d3202;
+  --risk-high: #ef4444;
+  --risk-high-bg: #4e1111;
+  
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", "Consolas", monospace;
+  
+  --transition: 0.15s ease-in-out;
+}
+
+body {
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  overflow: hidden; /* App view handles scrolling internally */
+}
+
+/* ================================================================
+   VIEW STATES
+   ================================================================ */
+#upload-view, #app-view {
+  width: 100vw;
+  height: 100vh;
+  display: none;
+}
+#upload-view.active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #111316 0%, #08090a 100%);
+}
+#app-view.active {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+}
+
+/* ================================================================
+   UPLOAD / INITIALIZATION PAGE (Completely Unique)
+   ================================================================ */
+.init-container {
+  width: 100%;
+  max-width: 700px;
+  padding: 40px;
+}
+.init-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+.init-header h1 {
+  font-family: var(--font-mono);
+  font-size: 32px;
+  color: var(--text-bright);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.init-header h1 span {
+  color: var(--accent-cyan);
+}
+.init-header p {
+  color: var(--accent-teal);
+  font-size: 14px;
+  letter-spacing: 1px;
+  margin-top: 10px;
+}
+
+.drop-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+  padding: 60px 40px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.drop-area::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 2px;
+  background: var(--accent-teal);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+.drop-area:hover, .drop-area.dragover {
+  border-color: var(--accent-teal);
+  background: var(--bg-panel-hover);
+}
+.drop-area:hover::before, .drop-area.dragover::before {
+  transform: scaleX(1);
+}
+.drop-area-icon {
+  font-size: 48px;
+  color: var(--border-focus);
+  margin-bottom: 20px;
+}
+.drop-area-text {
+  font-size: 18px;
+  color: var(--text-bright);
+  margin-bottom: 10px;
+}
+.drop-area-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+#fileInput { display: none; }
+
+.init-actions {
+  margin-top: 30px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+.btn-flat {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  padding: 12px 24px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: var(--transition);
+  text-transform: uppercase;
+}
+.btn-flat:hover {
+  background: var(--border-subtle);
+  color: var(--text-bright);
+}
+.btn-accent {
+  background: var(--accent-teal);
+  border: 1px solid var(--accent-teal);
+  color: #000;
+}
+.btn-accent:hover {
+  background: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  color: #000;
+}
+
+/* ================================================================
+   NAVIGATION PANEL (Sidebar)
+   ================================================================ */
+#sidebar {
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+.sidebar-brand {
+  padding: 30px 24px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.sidebar-brand h2 {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: var(--text-bright);
+  letter-spacing: 1px;
+}
+.sidebar-brand h2 span { color: var(--accent-cyan); }
+
+.nav-menu {
+  flex: 1;
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+}
+.nav-item {
+  padding: 16px 24px;
+  background: transparent;
+  border: none;
+  border-left: 3px solid transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nav-item:hover {
+  background: var(--bg-panel);
+  color: var(--text-bright);
+}
+.nav-item.active {
+  border-left-color: var(--accent-cyan);
+  background: var(--bg-panel);
+  color: var(--text-bright);
+}
+.sidebar-footer {
+  padding: 20px 24px;
+  border-top: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-teal);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.status-dot {
+  width: 8px; height: 8px;
+  background: var(--accent-cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--accent-cyan);
+}
+
+/* ================================================================
+   MAIN CONTENT AREA
+   ================================================================ */
+#content {
+  height: 100vh;
+  overflow-y: auto;
+  position: relative;
+  background: var(--bg-app);
+}
+.page {
+  display: none;
+  padding: 40px;
+  animation: fadeUp 0.3s ease forwards;
+}
+.page.active {
+  display: block;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-header {
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.page-title {
+  font-size: 24px;
+  color: var(--text-bright);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.page-desc {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* ================================================================
+   COMPONENTS (Solid, Matte, Sharp)
+   ================================================================ */
+.grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+.stat-box {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  padding: 24px;
+}
+.stat-box .label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+.stat-box .value {
+  font-size: 32px;
+  font-weight: 300;
+  color: var(--text-bright);
+  font-family: var(--font-mono);
+}
+.val-low { color: var(--risk-low) !important; }
+.val-med { color: var(--risk-med) !important; }
+.val-high { color: var(--risk-high) !important; }
+
+.badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 8px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.badge-low { background: var(--risk-low-bg); color: var(--risk-low); }
+.badge-medium { background: var(--risk-med-bg); color: var(--risk-med); }
+.badge-high { background: var(--risk-high-bg); color: var(--risk-high); }
+
+/* Custom Scrollbar for Content */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-app); }
+::-webkit-scrollbar-thumb { background: var(--border-subtle); }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ================================================================
+   PAGE 1: OVERVIEW & METRICS
+   ================================================================ */
+.risk-dist-bar {
+  display: flex;
+  height: 24px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  margin: 10px 0 20px;
+}
+.rd-seg { height: 100%; transition: width 0.5s; }
+.rd-low { background: var(--risk-low); }
+.rd-med { background: var(--risk-med); }
+.rd-high { background: var(--risk-high); }
+.rd-legend {
+  display: flex; gap: 20px; font-family: var(--font-mono); font-size: 12px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+}
+.data-table th, .data-table td {
+  padding: 16px 20px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.data-table th {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  background: var(--bg-sidebar);
+}
+.data-table tbody tr:hover {
+  background: var(--bg-panel-hover);
+  cursor: pointer;
+}
+.data-table td {
+  font-size: 14px;
+  color: var(--text-main);
+}
+.data-table .mono { font-family: var(--font-mono); }
+
+/* ================================================================
+   PAGE 2: VENDOR DEEP DIVE
+   ================================================================ */
+.vendor-selector {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+.v-chip {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  padding: 8px 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.v-chip:hover { border-color: var(--text-muted); color: var(--text-bright); }
+.v-chip.active { background: var(--accent-teal); border-color: var(--accent-teal); color: #000; }
+
+.deepdive-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 30px;
+}
+@media (max-width: 900px) { .deepdive-layout { grid-template-columns: 1fr; } }
+
+.gauge-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.chart-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  padding: 20px;
+}
+
+/* ================================================================
+   PAGE 3: FORENSIC TIMELINE
+   ================================================================ */
+.timeline-filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 30px;
+  background: var(--bg-panel);
+  padding: 15px;
+  border: 1px solid var(--border-subtle);
+}
+.t-input {
+  background: var(--bg-app);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-bright);
+  padding: 8px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  outline: none;
+  min-width: 250px;
+}
+.t-input:focus { border-color: var(--accent-cyan); }
+.t-btn {
+  background: var(--bg-app);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  padding: 8px 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+.t-btn.active { background: var(--border-subtle); color: var(--text-bright); border-color: var(--text-muted); }
+
+/* Strict, geometric timeline */
+.timeline-track {
+  position: relative;
+  padding-left: 40px;
+}
+.timeline-track::before {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0; left: 19px;
+  width: 2px;
+  background: var(--border-subtle);
+}
+.tl-node {
+  position: relative;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  padding: 20px;
+  margin-bottom: 15px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.tl-node:hover { border-color: var(--accent-teal); }
+.tl-node::before {
+  content: '';
+  position: absolute;
+  top: 24px; left: -26px;
+  width: 10px; height: 10px;
+  background: var(--bg-app);
+  border: 2px solid var(--accent-cyan);
+  border-radius: 50%;
+  z-index: 2;
+}
+.tl-node.not-applied::before { border-color: var(--text-muted); }
+.tl-node.not-applied { opacity: 0.6; }
+
+.tl-header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+.tl-ts { font-family: var(--font-mono); font-size: 12px; color: var(--accent-cyan); }
+.tl-title { font-size: 15px; color: var(--text-bright); font-weight: 500; }
+.tl-meta { display: flex; gap: 15px; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+.decision-tag { padding: 2px 6px; background: var(--bg-app); border: 1px solid var(--border-subtle); }
+
+/* ================================================================
+   PAGE 4: AUDIT TRAIL
+   ================================================================ */
+.audit-table-wrapper {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  overflow-x: auto;
+}
+.state-flow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.state-flow .arr { color: var(--accent-teal); }
+
+/* ================================================================
+   PAGE 5: RAW JSON
+   ================================================================ */
+.json-container {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  padding: 20px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent-cyan);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* ================================================================
+   EVENT INSPECTION MODAL (Overlay)
+   ================================================================ */
+#modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(8, 9, 10, 0.85);
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000;
+  opacity: 0; visibility: hidden;
+  transition: var(--transition);
+}
+#modal-overlay.open { opacity: 1; visibility: visible; }
+.modal-content {
+  background: var(--bg-panel);
+  border: 1px solid var(--accent-teal);
+  width: 100%; max-width: 650px;
+  max-height: 90vh;
+  display: flex; flex-direction: column;
+}
+.modal-header {
+  padding: 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--bg-sidebar);
+}
+.modal-header h3 { font-family: var(--font-mono); font-size: 16px; font-weight: normal; color: var(--accent-cyan); }
+.modal-close {
+  background: none; border: none; color: var(--text-muted);
+  font-size: 24px; cursor: pointer;
+}
+.modal-close:hover { color: var(--text-bright); }
+.modal-body {
+  padding: 20px;
+  overflow-y: auto;
+}
+.d-row { margin-bottom: 15px; border-bottom: 1px solid var(--bg-app); padding-bottom: 10px; }
+.d-label { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; }
+.d-val { font-size: 14px; color: var(--text-main); word-break: break-all; }
+
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     UPLOAD / INITIALIZATION VIEW
+     ============================================================ -->
+<div id="upload-view" class="active">
+  <div class="init-container">
+    <div class="init-header">
+      <h1>Sentinel<span>Core</span></h1>
+      <p>THREAT INTELLIGENCE CORRELATION ENGINE</p>
+    </div>
+    
+    <label class="drop-area" id="dropArea">
+      <div class="drop-area-icon">&#8681;</div>
+      <div class="drop-area-text">Drop Engine Output JSON Here</div>
+      <div class="drop-area-sub">or click to browse filesystem</div>
+      <input type="file" id="fileInput" accept=".json,application/json" multiple>
+    </label>
+    
+    <div class="init-actions">
+      <button class="btn-flat btn-accent" id="btnLoadSample">Load Sample Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MAIN APPLICATION VIEW
+     ============================================================ -->
+<div id="app-view">
+  
+  <!-- Navigation Panel -->
+  <nav id="sidebar">
+    <div class="sidebar-brand">
+      <h2>Sentinel<span>Core</span></h2>
+    </div>
+    <div class="nav-menu">
+      <button class="nav-item active" data-target="page-overview">
+        <span>Overview &amp; Metrics</span>
+      </button>
+      <button class="nav-item" data-target="page-deepdive">
+        <span>Vendor Deep Dive</span>
+      </button>
+      <button class="nav-item" data-target="page-timeline">
+        <span>Forensic Timeline</span>
+      </button>
+      <button class="nav-item" data-target="page-audit">
+        <span>Audit Trail</span>
+      </button>
+      <button class="nav-item" data-target="page-rawjson">
+        <span>Raw JSON</span>
+      </button>
+    </div>
+    <div class="sidebar-footer">
+      <div class="status-dot"></div>
+      <span id="sessionStatus">SESSION ACTIVE</span>
+    </div>
+  </nav>
+
+  <!-- Content Area -->
+  <main id="content">
+    
+    <!-- PAGE: OVERVIEW -->
+    <div id="page-overview" class="page active">
+      <div class="page-header">
+        <h2 class="page-title">Overview &amp; Metrics</h2>
+        <div class="page-desc">High-level summary of aggregated threat intelligence data.</div>
+      </div>
+      <div id="ov-content"></div>
+    </div>
+
+    <!-- PAGE: DEEP DIVE -->
+    <div id="page-deepdive" class="page">
+      <div class="page-header">
+        <h2 class="page-title">Vendor Deep Dive</h2>
+        <div class="page-desc">Detailed risk analysis and score progression for specific targets.</div>
+      </div>
+      <div class="vendor-selector" id="dd-vselect"></div>
+      <div id="dd-content"></div>
+    </div>
+
+    <!-- PAGE: TIMELINE -->
+    <div id="page-timeline" class="page">
+      <div class="page-header">
+        <h2 class="page-title">Forensic Timeline</h2>
+        <div class="page-desc">Chronological event stream and conflict resolution decisions.</div>
+      </div>
+      <div class="vendor-selector" id="tl-vselect"></div>
+      <div class="timeline-filters">
+        <input type="text" id="tl-search" class="t-input" placeholder="Search event data or type...">
+        <button class="t-btn active" data-lvl="">All Risks</button>
+        <button class="t-btn" data-lvl="Low">Low</button>
+        <button class="t-btn" data-lvl="Medium">Medium</button>
+        <button class="t-btn" data-lvl="High">High</button>
+      </div>
+      <div id="tl-content"></div>
+    </div>
+
+    <!-- PAGE: AUDIT TRAIL -->
+    <div id="page-audit" class="page">
+      <div class="page-header">
+        <h2 class="page-title">Auditable State Machine</h2>
+        <div class="page-desc">Cryptographic-style ledger of all risk state transitions.</div>
+      </div>
+      <div class="vendor-selector" id="au-vselect"></div>
+      <div id="au-content"></div>
+    </div>
+
+    <!-- PAGE: RAW JSON -->
+    <div id="page-rawjson" class="page">
+      <div class="page-header">
+        <h2 class="page-title">Raw JSON Log Viewer</h2>
+        <div class="page-desc">Direct inspection of the engine output data structure.</div>
+      </div>
+      <div class="vendor-selector" id="rj-vselect"></div>
+      <div id="rj-content"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ============================================================
+     EVENT INSPECTION MODAL
+     ============================================================ -->
+<div id="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modal-title">Event Data</h3>
+      <button class="modal-close" id="modal-close">&times;</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+"use strict";
+
+/* ==============================================================
+   STATE
+   ============================================================== */
+let vendors = {};
+let activeVendorId = null;
+let tlFilterLevel = "";
+let tlSearchQuery = "";
+
+/* ==============================================================
+   SAMPLE DATA (Embedded)
+   ============================================================== */
+const SAMPLE_DATA = [
+  {"vendor_id":"VEND-ALPHA","timeline":[{"timestamp":"2026-01-01T09:00:00Z","event_type":"DNS","event_data":"new_subdomain_pointed_to_known_bad_asn","risk_score":15,"risk_level":"Low","decision":"applied","reason":"single event, no conflict (DNS)","applied":true,"vendor_risk_score_after":15,"vendor_risk_level_after":"Low","source":"recon_data.csv:2","content_hash":"a1"},{"timestamp":"2026-01-01T10:00:00Z","event_type":"EDR","event_data":"suspicious_process:powershell_encoded_cmd","risk_score":20,"risk_level":"Low","decision":"applied","reason":"single event, no conflict (EDR)","applied":true,"vendor_risk_score_after":20,"vendor_risk_level_after":"Low","source":"edr_alerts.csv:2","content_hash":"a2"}],"audit_trail":[{"action":"updated","previous_state":{"current_risk_level":"Low","current_risk_score":0},"new_state":{"current_risk_level":"Low","current_risk_score":15},"timestamp":"2026-01-01T09:00:00Z","detail":"single event, no conflict (DNS)"},{"action":"updated","previous_state":{"current_risk_level":"Low","current_risk_score":15},"new_state":{"current_risk_level":"Low","current_risk_score":20},"timestamp":"2026-01-01T10:00:00Z","detail":"single event, no conflict (EDR)"}],"alerts":[],"final_risk_level":"Low","final_risk_score":20,"last_updated":"2026-01-01T10:00:00Z","duplicates_ignored":2},
+  {"vendor_id":"VEND-BETA","timeline":[{"timestamp":"2026-01-02T12:00:00Z","event_type":"EDR","event_data":"lateral_movement:smb_admin_share_v2","risk_score":70,"risk_level":"High","decision":"score_conflict_resolved","reason":"differing risk_score at same timestamp; higher score (70) preferred","applied":true,"vendor_risk_score_after":70,"vendor_risk_level_after":"High","source":"edr_alerts.csv:4","content_hash":"b1"},{"timestamp":"2026-01-02T12:00:00Z","event_type":"EDR","event_data":"lateral_movement:smb_admin_share","risk_score":40,"risk_level":"Medium","decision":"superseded_by_score_conflict_resolved","reason":"lost tie-break to EDR @ score 70","applied":false,"vendor_risk_score_after":70,"vendor_risk_level_after":"High","source":"edr_alerts.csv:3","content_hash":"b2"}],"audit_trail":[{"action":"reconciled","previous_state":{"current_risk_level":"Low","current_risk_score":0},"new_state":{"current_risk_level":"High","current_risk_score":70},"timestamp":"2026-01-02T12:00:00Z","detail":"differing risk_score at same timestamp; higher score (70) preferred"}],"alerts":[{"vendor_id":"VEND-BETA","timestamp":"2026-01-02T12:00:00Z","previous_score":0,"new_score":70,"delta":70,"previous_level":"Low","new_level":"High","message":"Risk drift of 70 points detected for VEND-BETA (Low -> High)"}],"final_risk_level":"High","final_risk_score":70,"last_updated":"2026-01-02T12:00:00Z","duplicates_ignored":0},
+  {"vendor_id":"VEND-GAMMA","timeline":[{"timestamp":"2026-01-03T08:00:00Z","event_type":"EDR","event_data":"process_injection:rundll32","risk_score":50,"risk_level":"Medium","decision":"type_conflict_resolved","reason":"differing event_type at same timestamp; EDR alert prioritized","applied":true,"vendor_risk_score_after":50,"vendor_risk_level_after":"Medium","source":"edr_alerts.csv:5","content_hash":"g1"},{"timestamp":"2026-01-03T08:00:00Z","event_type":"DNS","event_data":"ssl_cert_reissued_unexpected_ca","risk_score":50,"risk_level":"Medium","decision":"superseded_by_type_conflict_resolved","reason":"lost tie-break to EDR @ score 50","applied":false,"vendor_risk_score_after":50,"vendor_risk_level_after":"Medium","source":"recon_data.csv:3","content_hash":"g2"}],"audit_trail":[{"action":"reconciled","previous_state":{"current_risk_level":"Low","current_risk_score":0},"new_state":{"current_risk_level":"Medium","current_risk_score":50},"timestamp":"2026-01-03T08:00:00Z","detail":"differing event_type at same timestamp; EDR alert prioritized"}],"alerts":[{"vendor_id":"VEND-GAMMA","timestamp":"2026-01-03T08:00:00Z","previous_score":0,"new_score":50,"delta":50,"previous_level":"Low","new_level":"Medium","message":"Risk drift of 50 points detected for VEND-GAMMA (Low -> Medium)"}],"final_risk_level":"Medium","final_risk_score":50,"last_updated":"2026-01-03T08:00:00Z","duplicates_ignored":0},
+  {"vendor_id":"VEND-DELTA","timeline":[{"timestamp":"2026-01-04T13:00:00Z","event_type":"EDR","event_data":"credential_dumping:lsass_access","risk_score":45,"risk_level":"Medium","decision":"applied","reason":"single event, no conflict (EDR)","applied":true,"vendor_risk_score_after":45,"vendor_risk_level_after":"Medium","source":"edr_alerts.csv:6","content_hash":"d1"},{"timestamp":"2026-01-04T14:00:00Z","event_type":"TTP","event_data":"attributed_to_known_ransomware_affiliate","risk_score":85,"risk_level":"High","decision":"ambiguous","reason":"conflicting risk_score AND conflicting event_type at identical timestamp; previous state retained pending analyst review","applied":true,"vendor_risk_score_after":45,"vendor_risk_level_after":"Medium","source":"threat_feed.csv:3","content_hash":"d2"},{"timestamp":"2026-01-04T14:00:00Z","event_type":"DNS","event_data":"dns_record_change_to_bulletproof_host","risk_score":30,"risk_level":"Low","decision":"ambiguous","reason":"conflicting risk_score AND conflicting event_type at identical timestamp; previous state retained pending analyst review","applied":true,"vendor_risk_score_after":45,"vendor_risk_level_after":"Medium","source":"recon_data.csv:4","content_hash":"d3"}],"audit_trail":[{"action":"updated","previous_state":{"current_risk_level":"Low","current_risk_score":0},"new_state":{"current_risk_level":"Medium","current_risk_score":45},"timestamp":"2026-01-04T13:00:00Z","detail":"single event, no conflict (EDR)"},{"action":"reconciled","previous_state":{"current_risk_level":"Medium","current_risk_score":45},"new_state":{"current_risk_level":"Medium","current_risk_score":45},"timestamp":"2026-01-04T14:00:00Z","detail":"conflicting risk_score AND conflicting event_type at identical timestamp; previous state retained pending analyst review"}],"alerts":[{"vendor_id":"VEND-DELTA","timestamp":"2026-01-04T13:00:00Z","previous_score":0,"new_score":45,"delta":45,"previous_level":"Low","new_level":"Medium","message":"Risk drift of 45 points detected for VEND-DELTA (Low -> Medium)"}],"final_risk_level":"Medium","final_risk_score":45,"last_updated":"2026-01-04T13:00:00Z","duplicates_ignored":0},
+  {"vendor_id":"VEND-EPSILON","timeline":[{"timestamp":"2026-01-05T09:00:00Z","event_type":"OSINT","event_data":"vendor_domain_listed_ioc_feed","risk_score":10,"risk_level":"Low","decision":"applied","reason":"single event, no conflict (OSINT)","applied":true,"vendor_risk_score_after":10,"vendor_risk_level_after":"Low","source":"threat_feed.csv:2","content_hash":"e1"},{"timestamp":"2026-01-05T10:00:00Z","event_type":"EDR","event_data":"ransomware_behavior:mass_file_encryption","risk_score":95,"risk_level":"High","decision":"applied","reason":"single event, no conflict (EDR)","applied":true,"vendor_risk_score_after":95,"vendor_risk_level_after":"High","source":"edr_alerts.csv:7","content_hash":"e2"}],"audit_trail":[{"action":"updated","previous_state":{"current_risk_level":"Low","current_risk_score":0},"new_state":{"current_risk_level":"Low","current_risk_score":10},"timestamp":"2026-01-05T09:00:00Z","detail":"single event, no conflict (OSINT)"},{"action":"updated","previous_state":{"current_risk_level":"Low","current_risk_score":10},"new_state":{"current_risk_level":"High","current_risk_score":95},"timestamp":"2026-01-05T10:00:00Z","detail":"single event, no conflict (EDR)"},{"action":"drift_alert","input_event":{"vendor_id":"VEND-EPSILON","timestamp":"2026-01-05T10:00:00Z","event_type":"EDR","event_data":"ransomware_behavior:mass_file_encryption","risk_score":95},"previous_state":{"current_risk_level":"Low","current_risk_score":10},"new_state":{"current_risk_level":"High","current_risk_score":95},"timestamp":"2026-01-05T10:00:00Z","detail":"Risk drift of 85 points detected for VEND-EPSILON (Low -> High)"}],"alerts":[{"vendor_id":"VEND-EPSILON","timestamp":"2026-01-05T10:00:00Z","previous_score":10,"new_score":95,"delta":85,"previous_level":"Low","new_level":"High","message":"Risk drift of 85 points detected for VEND-EPSILON (Low -> High)"}],"final_risk_level":"High","final_risk_score":95,"last_updated":"2026-01-05T10:00:00Z","duplicates_ignored":0}
+];
+
+/* ==============================================================
+   HELPERS
+   ============================================================== */
+const $ = id => document.getElementById(id);
+const esc = str => { const div = document.createElement('div'); div.textContent = str||''; return div.innerHTML; };
+const getLevelClass = lvl => {
+  if(lvl==='High') return 'val-high';
+  if(lvl==='Medium') return 'val-med';
+  return 'val-low';
+};
+const getBadgeClass = lvl => {
+  if(lvl==='High') return 'badge-high';
+  if(lvl==='Medium') return 'badge-medium';
+  return 'badge-low';
+};
+const shortTime = ts => ts ? ts.replace('T', ' ').replace('Z', '') : 'N/A';
+
+/* ==============================================================
+   DATA INGESTION
+   ============================================================== */
+function parseData(obj) {
+  if (Array.isArray(obj)) { obj.forEach(parseData); return; }
+  if (obj && obj.vendor_id && obj.timeline) {
+    vendors[obj.vendor_id] = obj;
+  } else if (obj && obj.vendors && Array.isArray(obj.vendors)) {
+    obj.vendors.forEach(v => {
+      if (!vendors[v.vendor_id]) {
+        vendors[v.vendor_id] = { ...v, timeline: [], audit_trail: [], alerts: [] };
+      }
+    });
+  }
+}
+
+function loadFiles(files) {
+  let pending = files.length;
+  if (!pending) return;
+  
+  Array.from(files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      try { parseData(JSON.parse(e.target.result)); } 
+      catch (err) { console.error("JSON Parse Error:", err); }
+      pending--;
+      if (pending === 0) transitionToApp();
+    };
+    reader.readAsText(file);
+  });
+}
+
+function transitionToApp() {
+  const vids = Object.keys(vendors).sort();
+  if (vids.length > 0) activeVendorId = vids[0];
+  
+  $('upload-view').classList.remove('active');
+  $('app-view').classList.add('active');
+  
+  // Render everything
+  renderOverview();
+  renderVendorSelectors();
+  renderDeepDive();
+  renderTimeline();
+  renderAudit();
+  renderRawJSON();
+}
+
+/* ==============================================================
+   EVENT LISTENERS: UPLOAD & NAVIGATION
+   ============================================================== */
+const dropArea = $('dropArea');
+const fileInput = $('fileInput');
+
+dropArea.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', e => loadFiles(e.target.files));
+
+['dragenter', 'dragover'].forEach(eName => {
+  dropArea.addEventListener(eName, e => { e.preventDefault(); dropArea.classList.add('dragover'); });
+});
+['dragleave', 'drop'].forEach(eName => {
+  dropArea.addEventListener(eName, e => { e.preventDefault(); dropArea.classList.remove('dragover'); });
+});
+dropArea.addEventListener('drop', e => {
+  if(e.dataTransfer.files) loadFiles(e.dataTransfer.files);
+});
+$('btnLoadSample').addEventListener('click', () => {
+  parseData(SAMPLE_DATA);
+  transitionToApp();
+});
+
+// Sidebar Navigation
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const target = btn.getAttribute('data-target');
+    $(target).classList.add('active');
+    
+    if (target === 'page-deepdive') {
+      renderDeepDive();
+    }
+  });
+});
+
+window.addEventListener('resize', () => {
+  if ($('page-deepdive') && $('page-deepdive').classList.contains('active')) {
+    renderDeepDive();
+  }
+});
+
+/* ==============================================================
+   RENDER: VENDOR SELECTORS
+   ============================================================== */
+function renderVendorSelectors() {
+  const vids = Object.keys(vendors).sort();
+  const makeHtml = () => vids.map(id => 
+    `<button class="v-chip ${id === activeVendorId ? 'active' : ''}" data-vid="${esc(id)}">${esc(id)}</button>`
+  ).join('');
+  
+  ['dd-vselect', 'tl-vselect', 'au-vselect', 'rj-vselect'].forEach(id => {
+    const el = $(id);
+    if(el) {
+      el.innerHTML = makeHtml();
+      el.querySelectorAll('.v-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeVendorId = btn.getAttribute('data-vid');
+          // Re-render target content and sync all selectors
+          renderVendorSelectors(); 
+          renderDeepDive();
+          renderTimeline();
+          renderAudit();
+          renderRawJSON();
+        });
+      });
+    }
+  });
+}
+
+/* ==============================================================
+   RENDER: OVERVIEW
+   ============================================================== */
+function renderOverview() {
+  const vids = Object.keys(vendors);
+  let low=0, med=0, high=0, evts=0, alrts=0, dups=0;
+  
+  vids.forEach(id => {
+    const v = vendors[id];
+    evts += (v.timeline||[]).length;
+    alrts += (v.alerts||[]).length;
+    dups += (v.duplicates_ignored||0);
+    if(v.final_risk_level === 'High') high++;
+    else if(v.final_risk_level === 'Medium') med++;
+    else low++;
+  });
+
+  const total = vids.length || 1;
+  const pLow = (low/total)*100;
+  const pMed = (med/total)*100;
+  const pHigh = (high/total)*100;
+
+  let html = `
+    <div class="grid-cards">
+      <div class="stat-box">
+        <div class="label">Total Vendors</div>
+        <div class="value">${vids.length}</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">High Risk Targets</div>
+        <div class="value val-high">${high}</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Total Events</div>
+        <div class="value">${evts}</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Drift Alerts</div>
+        <div class="value ${alrts>0?'val-high':''}">${alrts}</div>
+      </div>
+    </div>
+
+    <h3 style="font-size:14px; margin-bottom:10px; color:var(--text-bright);">Risk Distribution</h3>
+    <div class="risk-dist-bar">
+      <div class="rd-seg rd-low" style="width:${pLow}%"></div>
+      <div class="rd-seg rd-med" style="width:${pMed}%"></div>
+      <div class="rd-seg rd-high" style="width:${pHigh}%"></div>
+    </div>
+    <div class="rd-legend" style="margin-bottom: 30px;">
+      <span><span style="color:var(--risk-low)">&#9632;</span> Low (${low})</span>
+      <span><span style="color:var(--risk-med)">&#9632;</span> Medium (${med})</span>
+      <span><span style="color:var(--risk-high)">&#9632;</span> High (${high})</span>
+    </div>
+
+    <h3 style="font-size:14px; margin-bottom:10px; color:var(--text-bright);">Vendor Master List</h3>
+    <table class="data-table">
+      <thead>
+        <tr><th>Vendor ID</th><th>Risk Level</th><th>Score</th><th>Last Updated</th><th>Alerts</th></tr>
+      </thead>
+      <tbody>
+  `;
+  
+  vids.sort().forEach(id => {
+    const v = vendors[id];
+    html += `
+      <tr onclick="document.querySelector('.nav-item[data-target=\\'page-deepdive\\']').click(); document.querySelector('#dd-vselect .v-chip[data-vid=\\'${id}\\']').click();">
+        <td class="mono" style="color:var(--text-bright)">${esc(id)}</td>
+        <td><span class="badge ${getBadgeClass(v.final_risk_level)}">${v.final_risk_level}</span></td>
+        <td class="mono ${getLevelClass(v.final_risk_level)}">${v.final_risk_score}</td>
+        <td class="mono text-muted">${shortTime(v.last_updated)}</td>
+        <td class="mono ${v.alerts?.length ? 'val-high':''}">${v.alerts?.length||0}</td>
+      </tr>
+    `;
+  });
+  html += `</tbody></table>`;
+  $('ov-content').innerHTML = html;
+}
+
+/* ==============================================================
+   RENDER: DEEP DIVE (SVG Gauge + Canvas Chart)
+   ============================================================== */
+function buildSVGGauge(score) {
+  const size = 200;
+  const r = size/2 - 20;
+  const circ = 2 * Math.PI * r;
+  const pct = Math.max(0, Math.min(100, score)) / 100;
+  const offset = circ * (1 - pct);
+  
+  let col = 'var(--risk-low)';
+  if (score > 66) col = 'var(--risk-high)';
+  else if (score > 33) col = 'var(--risk-med)';
+
+  return `
+    <svg viewBox="0 0 ${size} ${size}" width="100%" height="200" style="max-width:200px">
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--border-subtle)" stroke-width="12"/>
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="12"
+              stroke-dasharray="${circ}" stroke-dashoffset="${offset}" stroke-linecap="butt"
+              transform="rotate(-90 ${size/2} ${size/2})" style="transition: stroke-dashoffset 1s ease"/>
+      <text x="${size/2}" y="${size/2+10}" text-anchor="middle" fill="${col}" style="font-family:var(--font-mono); font-size:36px; font-weight:300;">${score}</text>
+    </svg>
+  `;
+}
+
+function drawRiskChart(canvasId, timeline) {
+  const canvas = $(canvasId);
+  if(!canvas) return;
+  const applied = timeline.filter(t => t.applied !== false);
+  
+  const parent = canvas.parentElement;
+  const dpr = window.devicePixelRatio || 1;
+  const w = parent.clientWidth - 40; // padding
+  const h = 250;
+  
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  canvas.style.width = w + "px";
+  canvas.style.height = h + "px";
+  
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0,0,w,h);
+
+  if(applied.length === 0) {
+    ctx.fillStyle = '#8792a3'; ctx.font = '12px monospace';
+    ctx.fillText('No applied events to chart.', 10, h/2);
+    return;
+  }
+
+  const pad = 20;
+  const graphW = w - pad*2;
+  const graphH = h - pad*2;
+
+  // Grid
+  ctx.strokeStyle = '#22262b'; ctx.lineWidth = 1;
+  [0, 33, 66, 100].forEach(val => {
+    const y = pad + graphH - (val/100)*graphH;
+    ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(pad+graphW, y); ctx.stroke();
+  });
+
+  const stepX = applied.length > 1 ? graphW / (applied.length - 1) : 0;
+  const points = applied.map((t, i) => ({
+    x: pad + (applied.length > 1 ? i * stepX : graphW/2),
+    y: pad + graphH - (t.vendor_risk_score_after/100)*graphH,
+    score: t.vendor_risk_score_after
+  }));
+
+  // Line
+  ctx.strokeStyle = '#45a29e'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  points.forEach((p, i) => i===0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+  ctx.stroke();
+
+  // Dots
+  points.forEach(p => {
+    let col = '#10b981';
+    if(p.score > 66) col = '#ef4444';
+    else if(p.score > 33) col = '#f59e0b';
+    
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#08090a'; ctx.lineWidth = 2; ctx.stroke();
+  });
+}
+
+function renderDeepDive() {
+  if(!activeVendorId) return;
+  const v = vendors[activeVendorId];
+  
+  let html = `
+    <div class="deepdive-layout">
+      <!-- Left Panel -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="gauge-panel">
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted); margin-bottom:20px;">CURRENT RISK SCORE</div>
+          ${buildSVGGauge(v.final_risk_score)}
+          <div class="badge ${getBadgeClass(v.final_risk_level)}" style="margin-top:20px;">${v.final_risk_level} SEVERITY</div>
+        </div>
+        
+        <div class="stat-box">
+          <div class="label">Last Updated</div>
+          <div class="value" style="font-size:18px;">${shortTime(v.last_updated)}</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">Total Events</div>
+          <div class="value">${v.timeline?.length||0}</div>
+        </div>
+      </div>
+      
+      <!-- Right Panel -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="chart-panel">
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted); margin-bottom:15px; text-transform:uppercase;">Risk Trajectory</div>
+          <canvas id="riskCanvas"></canvas>
+        </div>
+        
+        <div class="chart-panel" style="flex:1;">
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted); margin-bottom:15px; text-transform:uppercase;">Drift Alerts (${v.alerts?.length||0})</div>
+          `;
+          
+          if(!v.alerts || v.alerts.length===0) {
+            html += `<div style="color:var(--text-muted); font-size:13px;">No alerts triggered.</div>`;
+          } else {
+            v.alerts.forEach(a => {
+              html += `<div style="padding:12px; border-left:3px solid var(--risk-high); background:var(--bg-app); margin-bottom:10px; font-size:13px;">
+                <div style="font-family:var(--font-mono); color:var(--text-muted); font-size:11px; margin-bottom:4px;">${shortTime(a.timestamp)} &middot; &Delta; ${a.delta} PTS</div>
+                ${esc(a.message)}
+              </div>`;
+            });
+          }
+          
+  html += `
+        </div>
+      </div>
+    </div>
+  `;
+  $('dd-content').innerHTML = html;
+  
+  // Draw chart in next tick
+  setTimeout(() => drawRiskChart('riskCanvas', v.timeline||[]), 10);
+}
+
+/* ==============================================================
+   RENDER: TIMELINE
+   ============================================================== */
+function renderTimeline() {
+  if(!activeVendorId) return;
+  const v = vendors[activeVendorId];
+  
+  // Filters
+  document.querySelectorAll('#page-timeline .t-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#page-timeline .t-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      tlFilterLevel = btn.getAttribute('data-lvl');
+      applyTimelineFilters();
+    };
+  });
+  const sInput = $('tl-search');
+  sInput.oninput = () => {
+    tlSearchQuery = sInput.value.toLowerCase().trim();
+    applyTimelineFilters();
+  };
+
+  applyTimelineFilters();
+}
+
+function applyTimelineFilters() {
+  const v = vendors[activeVendorId];
+  let filtered = v.timeline || [];
+  
+  if (tlFilterLevel) {
+    filtered = filtered.filter(t => t.risk_level === tlFilterLevel);
+  }
+  if (tlSearchQuery) {
+    filtered = filtered.filter(t => 
+      (t.event_data||"").toLowerCase().includes(tlSearchQuery) ||
+      (t.event_type||"").toLowerCase().includes(tlSearchQuery)
+    );
+  }
+
+  let html = `<div class="timeline-track">`;
+  if(filtered.length === 0) {
+    html = `<div style="color:var(--text-muted); padding:20px;">No events match current filters.</div>`;
+  } else {
+    filtered.forEach((t, i) => {
+      const cls = t.applied === false ? 'tl-node not-applied' : 'tl-node';
+      html += `
+        <div class="${cls}" onclick="openModal('tl', ${i})">
+          <div class="tl-header">
+            <div class="tl-title">${esc(t.event_data)}</div>
+            <div class="tl-ts">${shortTime(t.timestamp)}</div>
+          </div>
+          <div class="tl-meta">
+            <span>TYPE: <span style="color:var(--text-bright)">${esc(t.event_type)}</span></span>
+            <span>SCORE: <span class="${getLevelClass(t.risk_level)}">${t.risk_score}</span></span>
+            <span>DECISION: <span class="decision-tag">${esc(t.decision)}</span></span>
+          </div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  }
+  $('tl-content').innerHTML = html;
+  
+  // Store filtered for modal reference
+  window._currentFilteredTimeline = filtered; 
+}
+
+/* ==============================================================
+   RENDER: AUDIT TRAIL
+   ============================================================== */
+function renderAudit() {
+  if(!activeVendorId) return;
+  const v = vendors[activeVendorId];
+  const audit = v.audit_trail || [];
+
+  let html = `<div class="audit-table-wrapper"><table class="data-table">
+    <thead><tr><th>Timestamp</th><th>Action</th><th>Transition Ledger</th></tr></thead><tbody>`;
+  
+  if(!audit.length) {
+    html += `<tr><td colspan="3" style="color:var(--text-muted)">No ledger entries.</td></tr>`;
+  } else {
+    audit.forEach((a, i) => {
+      const pLvl = a.previous_state?.current_risk_level || "?";
+      const pScr = a.previous_state?.current_risk_score || "?";
+      const nLvl = a.new_state?.current_risk_level || "?";
+      const nScr = a.new_state?.current_risk_score || "?";
+      
+      let actCol = "var(--text-main)";
+      if(a.action === 'updated') actCol = "var(--accent-teal)";
+      if(a.action === 'drift_alert') actCol = "var(--risk-high)";
+      
+      html += `
+        <tr onclick="openModal('au', ${i})">
+          <td class="mono" style="color:var(--text-muted)">${shortTime(a.timestamp)}</td>
+          <td class="mono" style="color:${actCol}; text-transform:uppercase;">${esc(a.action)}</td>
+          <td>
+            <div class="state-flow">
+              <span class="mono ${getLevelClass(pLvl)}">[${pScr}] ${pLvl}</span>
+              <span class="arr">&rarr;</span>
+              <span class="mono ${getLevelClass(nLvl)}">[${nScr}] ${nLvl}</span>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">${esc(a.detail)}</div>
+          </td>
+        </tr>
+      `;
+    });
+  }
+  html += `</tbody></table></div>`;
+  $('au-content').innerHTML = html;
+}
+
+/* ==============================================================
+   RENDER: RAW JSON
+   ============================================================== */
+function renderRawJSON() {
+  if(!activeVendorId) return;
+  $('rj-content').innerHTML = `<div class="json-container">${esc(JSON.stringify(vendors[activeVendorId], null, 2))}</div>`;
+}
+
+/* ==============================================================
+   MODAL LOGIC
+   ============================================================== */
+const modal = $('modal-overlay');
+$('modal-close').onclick = () => modal.classList.remove('open');
+modal.onclick = (e) => { if(e.target === modal) modal.classList.remove('open'); }
+
+window.openModal = function(type, index) {
+  let data, title;
+  if(type === 'tl') {
+    data = window._currentFilteredTimeline[index];
+    title = "Event Forensic Data";
+  } else if(type === 'au') {
+    data = vendors[activeVendorId].audit_trail[index];
+    title = "Ledger Entry Details";
+  }
+  if(!data) return;
+
+  let html = '';
+  Object.keys(data).forEach(k => {
+    let val = data[k];
+    if(typeof val === 'object') val = JSON.stringify(val, null, 2);
+    html += `
+      <div class="d-row">
+        <div class="d-label">${esc(k)}</div>
+        <div class="d-val ${typeof data[k]==='object'?'mono':''}">${esc(String(val))}</div>
+      </div>
+    `;
+  });
+  
+  $('modal-title').textContent = title;
+  $('modal-body').innerHTML = html;
+  modal.classList.add('open');
+};
+
+})();
+</script>
+</body>
+</html>

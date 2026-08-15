@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-08-15T12:21:25Z",
+  "generated_at": "2026-08-15T13:43:08Z",
   "vendor_count": 8,
   "vendors": [
     {
@@ -9,7 +9,7 @@
       "last_updated": "2026-01-01T10:00:00Z",
       "event_count": 2,
       "alert_count": 0,
-      "duplicates_ignored": 4
+      "duplicates_ignored": 2
     },
     {
       "vendor_id": "VEND-BETA",
@@ -18,7 +18,7 @@
       "last_updated": "2026-01-02T12:00:00Z",
       "event_count": 2,
       "alert_count": 1,
-      "duplicates_ignored": 4
+      "duplicates_ignored": 0
     },
     {
       "vendor_id": "VEND-DELTA",
@@ -27,7 +27,7 @@
       "last_updated": "2026-01-04T13:00:00Z",
       "event_count": 3,
       "alert_count": 1,
-      "duplicates_ignored": 4
+      "duplicates_ignored": 0
     },
     {
       "vendor_id": "VEND-EPSILON",
@@ -36,7 +36,7 @@
       "last_updated": "2026-01-05T10:00:00Z",
       "event_count": 2,
       "alert_count": 1,
-      "duplicates_ignored": 4
+      "duplicates_ignored": 0
     },
     {
       "vendor_id": "VEND-GAMMA",
@@ -45,7 +45,7 @@
       "last_updated": "2026-01-03T08:00:00Z",
       "event_count": 2,
       "alert_count": 1,
-      "duplicates_ignored": 4
+      "duplicates_ignored": 0
     },
     {
       "vendor_id": "VEND-IOTA",
@@ -54,7 +54,7 @@
       "last_updated": "2026-01-08T16:00:00Z",
       "event_count": 1,
       "alert_count": 1,
-      "duplicates_ignored": 4
+      "duplicates_ignored": 0
     },
     {
       "vendor_id": "VEND-THETA",
@@ -63,7 +63,7 @@
       "last_updated": "2026-01-07T15:00:00Z",
       "event_count": 2,
       "alert_count": 1,
-      "duplicates_ignored": 4
+      "duplicates_ignored": 2
     },
     {
       "vendor_id": "VEND-ZETA",
@@ -72,7 +72,7 @@
       "last_updated": null,
       "event_count": 2,
       "alert_count": 0,
-      "duplicates_ignored": 4
+      "duplicates_ignored": 0
     }
   ]
 }
