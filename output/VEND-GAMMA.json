@@ -1,0 +1,110 @@
+{
+  "vendor_id": "VEND-GAMMA",
+  "timeline": [
+    {
+      "timestamp": "2026-01-03T08:00:00Z",
+      "event_type": "EDR",
+      "event_data": "process_injection:rundll32",
+      "risk_score": 50,
+      "risk_level": "Medium",
+      "decision": "type_conflict_resolved",
+      "reason": "differing event_type at same timestamp; EDR alert prioritized",
+      "applied": true,
+      "vendor_risk_score_after": 50,
+      "vendor_risk_level_after": "Medium",
+      "source": "edr_alerts.csv:5",
+      "content_hash": "e991b3b2105e3760b0a36b6c3983f8ec2be2e7a90dee445da9ef00a757284604"
+    },
+    {
+      "timestamp": "2026-01-03T08:00:00Z",
+      "event_type": "DNS",
+      "event_data": "ssl_cert_reissued_unexpected_ca",
+      "risk_score": 50,
+      "risk_level": "Medium",
+      "decision": "superseded_by_type_conflict_resolved",
+      "reason": "lost tie-break to EDR @ score 50",
+      "applied": false,
+      "vendor_risk_score_after": 50,
+      "vendor_risk_level_after": "Medium",
+      "source": "recon_data.csv:3",
+      "content_hash": "755b623bc9e36c4abc94f04702e581106d58c12d743b1cb9e20246301208842b"
+    }
+  ],
+  "audit_trail": [
+    {
+      "action": "reconciled",
+      "input_event": [
+        {
+          "vendor_id": "VEND-GAMMA",
+          "timestamp": "2026-01-03T08:00:00Z",
+          "event_type": "EDR",
+          "event_data": "process_injection:rundll32",
+          "risk_score": 50,
+          "source": "edr_alerts.csv:5",
+          "content_hash": "e991b3b2105e3760b0a36b6c3983f8ec2be2e7a90dee445da9ef00a757284604"
+        },
+        {
+          "vendor_id": "VEND-GAMMA",
+          "timestamp": "2026-01-03T08:00:00Z",
+          "event_type": "DNS",
+          "event_data": "ssl_cert_reissued_unexpected_ca",
+          "risk_score": 50,
+          "source": "recon_data.csv:3",
+          "content_hash": "755b623bc9e36c4abc94f04702e581106d58c12d743b1cb9e20246301208842b"
+        }
+      ],
+      "previous_state": {
+        "current_risk_level": "Low",
+        "current_risk_score": 0,
+        "last_updated": null
+      },
+      "new_state": {
+        "current_risk_level": "Medium",
+        "current_risk_score": 50,
+        "last_updated": "2026-01-03T08:00:00Z"
+      },
+      "timestamp": "2026-01-03T08:00:00Z",
+      "detail": "differing event_type at same timestamp; EDR alert prioritized"
+    },
+    {
+      "action": "drift_alert",
+      "input_event": {
+        "vendor_id": "VEND-GAMMA",
+        "timestamp": "2026-01-03T08:00:00Z",
+        "event_type": "EDR",
+        "event_data": "process_injection:rundll32",
+        "risk_score": 50,
+        "source": "edr_alerts.csv:5",
+        "content_hash": "e991b3b2105e3760b0a36b6c3983f8ec2be2e7a90dee445da9ef00a757284604"
+      },
+      "previous_state": {
+        "current_risk_level": "Low",
+        "current_risk_score": 0,
+        "last_updated": null
+      },
+      "new_state": {
+        "current_risk_level": "Medium",
+        "current_risk_score": 50,
+        "last_updated": "2026-01-03T08:00:00Z"
+      },
+      "timestamp": "2026-01-03T08:00:00Z",
+      "detail": "Risk drift of 50 points detected for VEND-GAMMA (Low -> Medium)"
+    }
+  ],
+  "alerts": [
+    {
+      "vendor_id": "VEND-GAMMA",
+      "timestamp": "2026-01-03T08:00:00Z",
+      "previous_score": 0,
+      "new_score": 50,
+      "delta": 50,
+      "previous_level": "Low",
+      "new_level": "Medium",
+      "message": "Risk drift of 50 points detected for VEND-GAMMA (Low -> Medium)"
+    }
+  ],
+  "final_risk_level": "Medium",
+  "final_risk_score": 50,
+  "last_updated": "2026-01-03T08:00:00Z",
+  "duplicates_ignored": 4
+}

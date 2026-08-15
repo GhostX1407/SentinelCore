@@ -1,0 +1,62 @@
+[
+  {
+    "vendor_id": "VEND-BETA",
+    "timestamp": "2026-01-02T12:00:00Z",
+    "previous_score": 0,
+    "new_score": 70,
+    "delta": 70,
+    "previous_level": "Low",
+    "new_level": "High",
+    "message": "Risk drift of 70 points detected for VEND-BETA (Low -> High)"
+  },
+  {
+    "vendor_id": "VEND-DELTA",
+    "timestamp": "2026-01-04T13:00:00Z",
+    "previous_score": 0,
+    "new_score": 45,
+    "delta": 45,
+    "previous_level": "Low",
+    "new_level": "Medium",
+    "message": "Risk drift of 45 points detected for VEND-DELTA (Low -> Medium)"
+  },
+  {
+    "vendor_id": "VEND-EPSILON",
+    "timestamp": "2026-01-05T10:00:00Z",
+    "previous_score": 10,
+    "new_score": 95,
+    "delta": 85,
+    "previous_level": "Low",
+    "new_level": "High",
+    "message": "Risk drift of 85 points detected for VEND-EPSILON (Low -> High)"
+  },
+  {
+    "vendor_id": "VEND-GAMMA",
+    "timestamp": "2026-01-03T08:00:00Z",
+    "previous_score": 0,
+    "new_score": 50,
+    "delta": 50,
+    "previous_level": "Low",
+    "new_level": "Medium",
+    "message": "Risk drift of 50 points detected for VEND-GAMMA (Low -> Medium)"
+  },
+  {
+    "vendor_id": "VEND-IOTA",
+    "timestamp": "2026-01-08T16:00:00Z",
+    "previous_score": 0,
+    "new_score": 42,
+    "delta": 42,
+    "previous_level": "Low",
+    "new_level": "Medium",
+    "message": "Risk drift of 42 points detected for VEND-IOTA (Low -> Medium)"
+  },
+  {
+    "vendor_id": "VEND-THETA",
+    "timestamp": "2026-01-07T14:30:00Z",
+    "previous_score": 0,
+    "new_score": 35,
+    "delta": 35,
+    "previous_level": "Low",
+    "new_level": "Medium",
+    "message": "Risk drift of 35 points detected for VEND-THETA (Low -> Medium)"
+  }
+]

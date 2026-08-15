@@ -1,0 +1,127 @@
+{
+  "vendor_id": "VEND-EPSILON",
+  "timeline": [
+    {
+      "timestamp": "2026-01-05T09:00:00Z",
+      "event_type": "OSINT",
+      "event_data": "vendor_domain_listed_ioc_feed",
+      "risk_score": 10,
+      "risk_level": "Low",
+      "decision": "applied",
+      "reason": "single event, no conflict (OSINT)",
+      "applied": true,
+      "vendor_risk_score_after": 10,
+      "vendor_risk_level_after": "Low",
+      "source": "threat_feed.csv:2",
+      "content_hash": "89fd090779cbf8101c6933424a9704d48fbaaf14651bfc821a631ae446280fa7"
+    },
+    {
+      "timestamp": "2026-01-05T10:00:00Z",
+      "event_type": "EDR",
+      "event_data": "ransomware_behavior:mass_file_encryption",
+      "risk_score": 95,
+      "risk_level": "High",
+      "decision": "applied",
+      "reason": "single event, no conflict (EDR)",
+      "applied": true,
+      "vendor_risk_score_after": 95,
+      "vendor_risk_level_after": "High",
+      "source": "edr_alerts.csv:7",
+      "content_hash": "6ba07c0ba94776d09286e7ff4a3fda1b0a427d09423286df732097a41eeecb05"
+    }
+  ],
+  "audit_trail": [
+    {
+      "action": "updated",
+      "input_event": [
+        {
+          "vendor_id": "VEND-EPSILON",
+          "timestamp": "2026-01-05T09:00:00Z",
+          "event_type": "OSINT",
+          "event_data": "vendor_domain_listed_ioc_feed",
+          "risk_score": 10,
+          "source": "threat_feed.csv:2",
+          "content_hash": "89fd090779cbf8101c6933424a9704d48fbaaf14651bfc821a631ae446280fa7"
+        }
+      ],
+      "previous_state": {
+        "current_risk_level": "Low",
+        "current_risk_score": 0,
+        "last_updated": null
+      },
+      "new_state": {
+        "current_risk_level": "Low",
+        "current_risk_score": 10,
+        "last_updated": "2026-01-05T09:00:00Z"
+      },
+      "timestamp": "2026-01-05T09:00:00Z",
+      "detail": "single event, no conflict (OSINT)"
+    },
+    {
+      "action": "updated",
+      "input_event": [
+        {
+          "vendor_id": "VEND-EPSILON",
+          "timestamp": "2026-01-05T10:00:00Z",
+          "event_type": "EDR",
+          "event_data": "ransomware_behavior:mass_file_encryption",
+          "risk_score": 95,
+          "source": "edr_alerts.csv:7",
+          "content_hash": "6ba07c0ba94776d09286e7ff4a3fda1b0a427d09423286df732097a41eeecb05"
+        }
+      ],
+      "previous_state": {
+        "current_risk_level": "Low",
+        "current_risk_score": 10,
+        "last_updated": "2026-01-05T09:00:00Z"
+      },
+      "new_state": {
+        "current_risk_level": "High",
+        "current_risk_score": 95,
+        "last_updated": "2026-01-05T10:00:00Z"
+      },
+      "timestamp": "2026-01-05T10:00:00Z",
+      "detail": "single event, no conflict (EDR)"
+    },
+    {
+      "action": "drift_alert",
+      "input_event": {
+        "vendor_id": "VEND-EPSILON",
+        "timestamp": "2026-01-05T10:00:00Z",
+        "event_type": "EDR",
+        "event_data": "ransomware_behavior:mass_file_encryption",
+        "risk_score": 95,
+        "source": "edr_alerts.csv:7",
+        "content_hash": "6ba07c0ba94776d09286e7ff4a3fda1b0a427d09423286df732097a41eeecb05"
+      },
+      "previous_state": {
+        "current_risk_level": "Low",
+        "current_risk_score": 10,
+        "last_updated": "2026-01-05T09:00:00Z"
+      },
+      "new_state": {
+        "current_risk_level": "High",
+        "current_risk_score": 95,
+        "last_updated": "2026-01-05T10:00:00Z"
+      },
+      "timestamp": "2026-01-05T10:00:00Z",
+      "detail": "Risk drift of 85 points detected for VEND-EPSILON (Low -> High)"
+    }
+  ],
+  "alerts": [
+    {
+      "vendor_id": "VEND-EPSILON",
+      "timestamp": "2026-01-05T10:00:00Z",
+      "previous_score": 10,
+      "new_score": 95,
+      "delta": 85,
+      "previous_level": "Low",
+      "new_level": "High",
+      "message": "Risk drift of 85 points detected for VEND-EPSILON (Low -> High)"
+    }
+  ],
+  "final_risk_level": "High",
+  "final_risk_score": 95,
+  "last_updated": "2026-01-05T10:00:00Z",
+  "duplicates_ignored": 4
+}

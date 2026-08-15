@@ -1,0 +1,7 @@
+vendor_id,timestamp,event_type,event_data,risk_score
+VEND-ALPHA,2026-01-01T10:00:00Z,EDR,suspicious_process:powershell_encoded_cmd,20
+VEND-BETA,2026-01-02T12:00:00Z,EDR,lateral_movement:smb_admin_share,40
+VEND-BETA,2026-01-02T12:00:00Z,EDR,lateral_movement:smb_admin_share_v2,70
+VEND-GAMMA,2026-01-03T08:00:00Z,EDR,process_injection:rundll32,50
+VEND-DELTA,2026-01-04T13:00:00Z,EDR,credential_dumping:lsass_access,45
+VEND-EPSILON,2026-01-05T10:00:00Z,EDR,ransomware_behavior:mass_file_encryption,95

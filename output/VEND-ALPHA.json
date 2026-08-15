@@ -1,0 +1,92 @@
+{
+  "vendor_id": "VEND-ALPHA",
+  "timeline": [
+    {
+      "timestamp": "2026-01-01T09:00:00Z",
+      "event_type": "DNS",
+      "event_data": "new_subdomain_pointed_to_known_bad_asn",
+      "risk_score": 15,
+      "risk_level": "Low",
+      "decision": "applied",
+      "reason": "single event, no conflict (DNS)",
+      "applied": true,
+      "vendor_risk_score_after": 15,
+      "vendor_risk_level_after": "Low",
+      "source": "recon_data.csv:2",
+      "content_hash": "a40aa400f616459834583169c3e0c7303aab1afcd3b794bfb265edc2cdc7eaa4"
+    },
+    {
+      "timestamp": "2026-01-01T10:00:00Z",
+      "event_type": "EDR",
+      "event_data": "suspicious_process:powershell_encoded_cmd",
+      "risk_score": 20,
+      "risk_level": "Low",
+      "decision": "applied",
+      "reason": "single event, no conflict (EDR)",
+      "applied": true,
+      "vendor_risk_score_after": 20,
+      "vendor_risk_level_after": "Low",
+      "source": "duplicates_and_late.csv:2",
+      "content_hash": "1978033f5ef5f9b52b8d659cc28348ccf612740fdf19f72180eb635a658c7cae"
+    }
+  ],
+  "audit_trail": [
+    {
+      "action": "updated",
+      "input_event": [
+        {
+          "vendor_id": "VEND-ALPHA",
+          "timestamp": "2026-01-01T09:00:00Z",
+          "event_type": "DNS",
+          "event_data": "new_subdomain_pointed_to_known_bad_asn",
+          "risk_score": 15,
+          "source": "recon_data.csv:2",
+          "content_hash": "a40aa400f616459834583169c3e0c7303aab1afcd3b794bfb265edc2cdc7eaa4"
+        }
+      ],
+      "previous_state": {
+        "current_risk_level": "Low",
+        "current_risk_score": 0,
+        "last_updated": null
+      },
+      "new_state": {
+        "current_risk_level": "Low",
+        "current_risk_score": 15,
+        "last_updated": "2026-01-01T09:00:00Z"
+      },
+      "timestamp": "2026-01-01T09:00:00Z",
+      "detail": "single event, no conflict (DNS)"
+    },
+    {
+      "action": "updated",
+      "input_event": [
+        {
+          "vendor_id": "VEND-ALPHA",
+          "timestamp": "2026-01-01T10:00:00Z",
+          "event_type": "EDR",
+          "event_data": "suspicious_process:powershell_encoded_cmd",
+          "risk_score": 20,
+          "source": "duplicates_and_late.csv:2",
+          "content_hash": "1978033f5ef5f9b52b8d659cc28348ccf612740fdf19f72180eb635a658c7cae"
+        }
+      ],
+      "previous_state": {
+        "current_risk_level": "Low",
+        "current_risk_score": 15,
+        "last_updated": "2026-01-01T09:00:00Z"
+      },
+      "new_state": {
+        "current_risk_level": "Low",
+        "current_risk_score": 20,
+        "last_updated": "2026-01-01T10:00:00Z"
+      },
+      "timestamp": "2026-01-01T10:00:00Z",
+      "detail": "single event, no conflict (EDR)"
+    }
+  ],
+  "alerts": [],
+  "final_risk_level": "Low",
+  "final_risk_score": 20,
+  "last_updated": "2026-01-01T10:00:00Z",
+  "duplicates_ignored": 4
+}

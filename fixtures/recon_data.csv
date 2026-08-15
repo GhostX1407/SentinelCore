@@ -1,0 +1,5 @@
+vendor_id,timestamp,event_type,event_data,risk_score
+VEND-ALPHA,2026-01-01T09:00:00Z,DNS,new_subdomain_pointed_to_known_bad_asn,15
+VEND-GAMMA,2026-01-03T08:00:00Z,DNS,ssl_cert_reissued_unexpected_ca,50
+VEND-DELTA,2026-01-04T14:00:00Z,DNS,dns_record_change_to_bulletproof_host,30
+VEND-ZETA,2026-01-06T11:00:00Z,SSL,cert_expired_replaced_self_signed,25

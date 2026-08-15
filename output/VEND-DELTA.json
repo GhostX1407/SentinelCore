@@ -1,0 +1,150 @@
+{
+  "vendor_id": "VEND-DELTA",
+  "timeline": [
+    {
+      "timestamp": "2026-01-04T13:00:00Z",
+      "event_type": "EDR",
+      "event_data": "credential_dumping:lsass_access",
+      "risk_score": 45,
+      "risk_level": "Medium",
+      "decision": "applied",
+      "reason": "single event, no conflict (EDR)",
+      "applied": true,
+      "vendor_risk_score_after": 45,
+      "vendor_risk_level_after": "Medium",
+      "source": "edr_alerts.csv:6",
+      "content_hash": "0ac7f32a12fd9e18d52bef9e8c54b4cc41e0ea73194add6b2adacb090a43a297"
+    },
+    {
+      "timestamp": "2026-01-04T14:00:00Z",
+      "event_type": "TTP",
+      "event_data": "attributed_to_known_ransomware_affiliate",
+      "risk_score": 85,
+      "risk_level": "High",
+      "decision": "ambiguous",
+      "reason": "conflicting risk_score AND conflicting event_type at identical timestamp; previous state retained pending analyst review",
+      "applied": true,
+      "vendor_risk_score_after": 45,
+      "vendor_risk_level_after": "Medium",
+      "source": "threat_feed.csv:3",
+      "content_hash": "f1179637d55cefa295bbaaf9903147272b10481f3b2e6a840de281bfd6bb1a45"
+    },
+    {
+      "timestamp": "2026-01-04T14:00:00Z",
+      "event_type": "DNS",
+      "event_data": "dns_record_change_to_bulletproof_host",
+      "risk_score": 30,
+      "risk_level": "Low",
+      "decision": "ambiguous",
+      "reason": "conflicting risk_score AND conflicting event_type at identical timestamp; previous state retained pending analyst review",
+      "applied": true,
+      "vendor_risk_score_after": 45,
+      "vendor_risk_level_after": "Medium",
+      "source": "recon_data.csv:4",
+      "content_hash": "e6c176854f3c416d24afeb5197b8a871c97728df8dd83241a388e8be98238c06"
+    }
+  ],
+  "audit_trail": [
+    {
+      "action": "updated",
+      "input_event": [
+        {
+          "vendor_id": "VEND-DELTA",
+          "timestamp": "2026-01-04T13:00:00Z",
+          "event_type": "EDR",
+          "event_data": "credential_dumping:lsass_access",
+          "risk_score": 45,
+          "source": "edr_alerts.csv:6",
+          "content_hash": "0ac7f32a12fd9e18d52bef9e8c54b4cc41e0ea73194add6b2adacb090a43a297"
+        }
+      ],
+      "previous_state": {
+        "current_risk_level": "Low",
+        "current_risk_score": 0,
+        "last_updated": null
+      },
+      "new_state": {
+        "current_risk_level": "Medium",
+        "current_risk_score": 45,
+        "last_updated": "2026-01-04T13:00:00Z"
+      },
+      "timestamp": "2026-01-04T13:00:00Z",
+      "detail": "single event, no conflict (EDR)"
+    },
+    {
+      "action": "drift_alert",
+      "input_event": {
+        "vendor_id": "VEND-DELTA",
+        "timestamp": "2026-01-04T13:00:00Z",
+        "event_type": "EDR",
+        "event_data": "credential_dumping:lsass_access",
+        "risk_score": 45,
+        "source": "edr_alerts.csv:6",
+        "content_hash": "0ac7f32a12fd9e18d52bef9e8c54b4cc41e0ea73194add6b2adacb090a43a297"
+      },
+      "previous_state": {
+        "current_risk_level": "Low",
+        "current_risk_score": 0,
+        "last_updated": null
+      },
+      "new_state": {
+        "current_risk_level": "Medium",
+        "current_risk_score": 45,
+        "last_updated": "2026-01-04T13:00:00Z"
+      },
+      "timestamp": "2026-01-04T13:00:00Z",
+      "detail": "Risk drift of 45 points detected for VEND-DELTA (Low -> Medium)"
+    },
+    {
+      "action": "reconciled",
+      "input_event": [
+        {
+          "vendor_id": "VEND-DELTA",
+          "timestamp": "2026-01-04T14:00:00Z",
+          "event_type": "TTP",
+          "event_data": "attributed_to_known_ransomware_affiliate",
+          "risk_score": 85,
+          "source": "threat_feed.csv:3",
+          "content_hash": "f1179637d55cefa295bbaaf9903147272b10481f3b2e6a840de281bfd6bb1a45"
+        },
+        {
+          "vendor_id": "VEND-DELTA",
+          "timestamp": "2026-01-04T14:00:00Z",
+          "event_type": "DNS",
+          "event_data": "dns_record_change_to_bulletproof_host",
+          "risk_score": 30,
+          "source": "recon_data.csv:4",
+          "content_hash": "e6c176854f3c416d24afeb5197b8a871c97728df8dd83241a388e8be98238c06"
+        }
+      ],
+      "previous_state": {
+        "current_risk_level": "Medium",
+        "current_risk_score": 45,
+        "last_updated": "2026-01-04T13:00:00Z"
+      },
+      "new_state": {
+        "current_risk_level": "Medium",
+        "current_risk_score": 45,
+        "last_updated": "2026-01-04T13:00:00Z"
+      },
+      "timestamp": "2026-01-04T14:00:00Z",
+      "detail": "conflicting risk_score AND conflicting event_type at identical timestamp; previous state retained pending analyst review"
+    }
+  ],
+  "alerts": [
+    {
+      "vendor_id": "VEND-DELTA",
+      "timestamp": "2026-01-04T13:00:00Z",
+      "previous_score": 0,
+      "new_score": 45,
+      "delta": 45,
+      "previous_level": "Low",
+      "new_level": "Medium",
+      "message": "Risk drift of 45 points detected for VEND-DELTA (Low -> Medium)"
+    }
+  ],
+  "final_risk_level": "Medium",
+  "final_risk_score": 45,
+  "last_updated": "2026-01-04T13:00:00Z",
+  "duplicates_ignored": 4
+}

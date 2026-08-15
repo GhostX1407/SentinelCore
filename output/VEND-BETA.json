@@ -1,0 +1,110 @@
+{
+  "vendor_id": "VEND-BETA",
+  "timeline": [
+    {
+      "timestamp": "2026-01-02T12:00:00Z",
+      "event_type": "EDR",
+      "event_data": "lateral_movement:smb_admin_share",
+      "risk_score": 40,
+      "risk_level": "Medium",
+      "decision": "superseded_by_score_conflict_resolved",
+      "reason": "lost tie-break to EDR @ score 70",
+      "applied": false,
+      "vendor_risk_score_after": 70,
+      "vendor_risk_level_after": "High",
+      "source": "edr_alerts.csv:3",
+      "content_hash": "12f55af9608e74a7ecc9df60e165e66e67e81f6bc82c06c9654967202e69aaa8"
+    },
+    {
+      "timestamp": "2026-01-02T12:00:00Z",
+      "event_type": "EDR",
+      "event_data": "lateral_movement:smb_admin_share_v2",
+      "risk_score": 70,
+      "risk_level": "High",
+      "decision": "score_conflict_resolved",
+      "reason": "differing risk_score at same timestamp; higher score (70) preferred",
+      "applied": true,
+      "vendor_risk_score_after": 70,
+      "vendor_risk_level_after": "High",
+      "source": "edr_alerts.csv:4",
+      "content_hash": "1fca5f3bc6c7efd20126f5228d9c505bd5b11ab7874a465e8e78e3698700641e"
+    }
+  ],
+  "audit_trail": [
+    {
+      "action": "reconciled",
+      "input_event": [
+        {
+          "vendor_id": "VEND-BETA",
+          "timestamp": "2026-01-02T12:00:00Z",
+          "event_type": "EDR",
+          "event_data": "lateral_movement:smb_admin_share",
+          "risk_score": 40,
+          "source": "edr_alerts.csv:3",
+          "content_hash": "12f55af9608e74a7ecc9df60e165e66e67e81f6bc82c06c9654967202e69aaa8"
+        },
+        {
+          "vendor_id": "VEND-BETA",
+          "timestamp": "2026-01-02T12:00:00Z",
+          "event_type": "EDR",
+          "event_data": "lateral_movement:smb_admin_share_v2",
+          "risk_score": 70,
+          "source": "edr_alerts.csv:4",
+          "content_hash": "1fca5f3bc6c7efd20126f5228d9c505bd5b11ab7874a465e8e78e3698700641e"
+        }
+      ],
+      "previous_state": {
+        "current_risk_level": "Low",
+        "current_risk_score": 0,
+        "last_updated": null
+      },
+      "new_state": {
+        "current_risk_level": "High",
+        "current_risk_score": 70,
+        "last_updated": "2026-01-02T12:00:00Z"
+      },
+      "timestamp": "2026-01-02T12:00:00Z",
+      "detail": "differing risk_score at same timestamp; higher score (70) preferred"
+    },
+    {
+      "action": "drift_alert",
+      "input_event": {
+        "vendor_id": "VEND-BETA",
+        "timestamp": "2026-01-02T12:00:00Z",
+        "event_type": "EDR",
+        "event_data": "lateral_movement:smb_admin_share_v2",
+        "risk_score": 70,
+        "source": "edr_alerts.csv:4",
+        "content_hash": "1fca5f3bc6c7efd20126f5228d9c505bd5b11ab7874a465e8e78e3698700641e"
+      },
+      "previous_state": {
+        "current_risk_level": "Low",
+        "current_risk_score": 0,
+        "last_updated": null
+      },
+      "new_state": {
+        "current_risk_level": "High",
+        "current_risk_score": 70,
+        "last_updated": "2026-01-02T12:00:00Z"
+      },
+      "timestamp": "2026-01-02T12:00:00Z",
+      "detail": "Risk drift of 70 points detected for VEND-BETA (Low -> High)"
+    }
+  ],
+  "alerts": [
+    {
+      "vendor_id": "VEND-BETA",
+      "timestamp": "2026-01-02T12:00:00Z",
+      "previous_score": 0,
+      "new_score": 70,
+      "delta": 70,
+      "previous_level": "Low",
+      "new_level": "High",
+      "message": "Risk drift of 70 points detected for VEND-BETA (Low -> High)"
+    }
+  ],
+  "final_risk_level": "High",
+  "final_risk_score": 70,
+  "last_updated": "2026-01-02T12:00:00Z",
+  "duplicates_ignored": 4
+}

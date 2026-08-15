@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-08-15T12:21:25Z",
+  "vendor_count": 8,
+  "vendors": [
+    {
+      "vendor_id": "VEND-ALPHA",
+      "final_risk_level": "Low",
+      "final_risk_score": 20,
+      "last_updated": "2026-01-01T10:00:00Z",
+      "event_count": 2,
+      "alert_count": 0,
+      "duplicates_ignored": 4
+    },
+    {
+      "vendor_id": "VEND-BETA",
+      "final_risk_level": "High",
+      "final_risk_score": 70,
+      "last_updated": "2026-01-02T12:00:00Z",
+      "event_count": 2,
+      "alert_count": 1,
+      "duplicates_ignored": 4
+    },
+    {
+      "vendor_id": "VEND-DELTA",
+      "final_risk_level": "Medium",
+      "final_risk_score": 45,
+      "last_updated": "2026-01-04T13:00:00Z",
+      "event_count": 3,
+      "alert_count": 1,
+      "duplicates_ignored": 4
+    },
+    {
+      "vendor_id": "VEND-EPSILON",
+      "final_risk_level": "High",
+      "final_risk_score": 95,
+      "last_updated": "2026-01-05T10:00:00Z",
+      "event_count": 2,
+      "alert_count": 1,
+      "duplicates_ignored": 4
+    },
+    {
+      "vendor_id": "VEND-GAMMA",
+      "final_risk_level": "Medium",
+      "final_risk_score": 50,
+      "last_updated": "2026-01-03T08:00:00Z",
+      "event_count": 2,
+      "alert_count": 1,
+      "duplicates_ignored": 4
+    },
+    {
+      "vendor_id": "VEND-IOTA",
+      "final_risk_level": "Medium",
+      "final_risk_score": 42,
+      "last_updated": "2026-01-08T16:00:00Z",
+      "event_count": 1,
+      "alert_count": 1,
+      "duplicates_ignored": 4
+    },
+    {
+      "vendor_id": "VEND-THETA",
+      "final_risk_level": "Medium",
+      "final_risk_score": 55,
+      "last_updated": "2026-01-07T15:00:00Z",
+      "event_count": 2,
+      "alert_count": 1,
+      "duplicates_ignored": 4
+    },
+    {
+      "vendor_id": "VEND-ZETA",
+      "final_risk_level": "Low",
+      "final_risk_score": 0,
+      "last_updated": null,
+      "event_count": 2,
+      "alert_count": 0,
+      "duplicates_ignored": 4
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "vendor_id": "VEND-IOTA",
+  "timeline": [
+    {
+      "timestamp": "2026-01-08T16:00:00Z",
+      "event_type": "EDR",
+      "event_data": "valid_row_after_bad_ones",
+      "risk_score": 42,
+      "risk_level": "Medium",
+      "decision": "applied",
+      "reason": "single event, no conflict (EDR)",
+      "applied": true,
+      "vendor_risk_score_after": 42,
+      "vendor_risk_level_after": "Medium",
+      "source": "malformed_rows.csv:9",
+      "content_hash": "e8ee1d7eadd3ef8ed2a22c12de9e8a08c8dcff883555b22cebc57899f727736a"
+    }
+  ],
+  "audit_trail": [
+    {
+      "action": "updated",
+      "input_event": [
+        {
+          "vendor_id": "VEND-IOTA",
+          "timestamp": "2026-01-08T16:00:00Z",
+          "event_type": "EDR",
+          "event_data": "valid_row_after_bad_ones",
+          "risk_score": 42,
+          "source": "malformed_rows.csv:9",
+          "content_hash": "e8ee1d7eadd3ef8ed2a22c12de9e8a08c8dcff883555b22cebc57899f727736a"
+        }
+      ],
+      "previous_state": {
+        "current_risk_level": "Low",
+        "current_risk_score": 0,
+        "last_updated": null
+      },
+      "new_state": {
+        "current_risk_level": "Medium",
+        "current_risk_score": 42,
+        "last_updated": "2026-01-08T16:00:00Z"
+      },
+      "timestamp": "2026-01-08T16:00:00Z",
+      "detail": "single event, no conflict (EDR)"
+    },
+    {
+      "action": "drift_alert",
+      "input_event": {
+        "vendor_id": "VEND-IOTA",
+        "timestamp": "2026-01-08T16:00:00Z",
+        "event_type": "EDR",
+        "event_data": "valid_row_after_bad_ones",
+        "risk_score": 42,
+        "source": "malformed_rows.csv:9",
+        "content_hash": "e8ee1d7eadd3ef8ed2a22c12de9e8a08c8dcff883555b22cebc57899f727736a"
+      },
+      "previous_state": {
+        "current_risk_level": "Low",
+        "current_risk_score": 0,
+        "last_updated": null
+      },
+      "new_state": {
+        "current_risk_level": "Medium",
+        "current_risk_score": 42,
+        "last_updated": "2026-01-08T16:00:00Z"
+      },
+      "timestamp": "2026-01-08T16:00:00Z",
+      "detail": "Risk drift of 42 points detected for VEND-IOTA (Low -> Medium)"
+    }
+  ],
+  "alerts": [
+    {
+      "vendor_id": "VEND-IOTA",
+      "timestamp": "2026-01-08T16:00:00Z",
+      "previous_score": 0,
+      "new_score": 42,
+      "delta": 42,
+      "previous_level": "Low",
+      "new_level": "Medium",
+      "message": "Risk drift of 42 points detected for VEND-IOTA (Low -> Medium)"
+    }
+  ],
+  "final_risk_level": "Medium",
+  "final_risk_score": 42,
+  "last_updated": "2026-01-08T16:00:00Z",
+  "duplicates_ignored": 4
+}

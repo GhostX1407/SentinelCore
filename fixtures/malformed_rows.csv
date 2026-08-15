@@ -1,0 +1,9 @@
+vendor_id,timestamp,event_type,event_data,risk_score
+,2026-01-08T10:00:00Z,EDR,missing_vendor_id,50
+VEND-IOTA,not-a-timestamp,EDR,invalid_timestamp_format,50
+VEND-IOTA,2026-01-08T11:00:00Z,,missing_event_type,50
+VEND-IOTA,2026-01-08T12:00:00Z,EDR,missing_risk_score,
+VEND-IOTA,2026-01-08T13:00:00Z,EDR,risk_score_out_of_range,150
+VEND-IOTA,2026-01-08T14:00:00Z,EDR,risk_score_negative,-10
+VEND-IOTA,2026-01-08T15:00:00Z,EDR,non_numeric_score,not_a_number
+VEND-IOTA,2026-01-08T16:00:00Z,EDR,valid_row_after_bad_ones,42

@@ -1,0 +1,38 @@
+2026-08-15 12:21:25,704 | INFO     | Threat Intelligence Correlation Engine starting
+2026-08-15 12:21:25,704 | INFO     | Input files: ['fixtures/duplicates_and_late.csv', 'fixtures/edr_alerts.csv', 'fixtures/malformed_rows.csv', 'fixtures/recon_data.csv', 'fixtures/threat_feed.csv']
+2026-08-15 12:21:25,705 | INFO     | Drift threshold: 25
+2026-08-15 12:21:25,708 | INFO     | Ingested 5 valid event(s) from fixtures/duplicates_and_late.csv
+2026-08-15 12:21:25,708 | INFO     | Ingested 6 valid event(s) from fixtures/edr_alerts.csv
+2026-08-15 12:21:25,708 | WARNING  | SKIP MALFORMED ROW fixtures/malformed_rows.csv:2 (missing vendor_id) -> {'vendor_id': '', 'timestamp': '2026-01-08T10:00:00Z', 'event_type': 'EDR', 'event_data': 'missing_vendor_id', 'risk_score': '50'}
+2026-08-15 12:21:25,709 | WARNING  | SKIP MALFORMED ROW fixtures/malformed_rows.csv:3 (invalid timestamp 'not-a-timestamp') -> {'vendor_id': 'VEND-IOTA', 'timestamp': 'not-a-timestamp', 'event_type': 'EDR', 'event_data': 'invalid_timestamp_format', 'risk_score': '50'}
+2026-08-15 12:21:25,709 | WARNING  | SKIP MALFORMED ROW fixtures/malformed_rows.csv:4 (missing event_type) -> {'vendor_id': 'VEND-IOTA', 'timestamp': '2026-01-08T11:00:00Z', 'event_type': '', 'event_data': 'missing_event_type', 'risk_score': '50'}
+2026-08-15 12:21:25,709 | WARNING  | SKIP MALFORMED ROW fixtures/malformed_rows.csv:5 (missing risk_score) -> {'vendor_id': 'VEND-IOTA', 'timestamp': '2026-01-08T12:00:00Z', 'event_type': 'EDR', 'event_data': 'missing_risk_score', 'risk_score': ''}
+2026-08-15 12:21:25,709 | WARNING  | SKIP MALFORMED ROW fixtures/malformed_rows.csv:6 (risk_score out of range [0,100]: 150) -> {'vendor_id': 'VEND-IOTA', 'timestamp': '2026-01-08T13:00:00Z', 'event_type': 'EDR', 'event_data': 'risk_score_out_of_range', 'risk_score': '150'}
+2026-08-15 12:21:25,709 | WARNING  | SKIP MALFORMED ROW fixtures/malformed_rows.csv:7 (risk_score out of range [0,100]: -10) -> {'vendor_id': 'VEND-IOTA', 'timestamp': '2026-01-08T14:00:00Z', 'event_type': 'EDR', 'event_data': 'risk_score_negative', 'risk_score': '-10'}
+2026-08-15 12:21:25,709 | WARNING  | SKIP MALFORMED ROW fixtures/malformed_rows.csv:8 (invalid risk_score 'not_a_number') -> {'vendor_id': 'VEND-IOTA', 'timestamp': '2026-01-08T15:00:00Z', 'event_type': 'EDR', 'event_data': 'non_numeric_score', 'risk_score': 'not_a_number'}
+2026-08-15 12:21:25,709 | INFO     | Ingested 1 valid event(s) from fixtures/malformed_rows.csv
+2026-08-15 12:21:25,709 | INFO     | Ingested 4 valid event(s) from fixtures/recon_data.csv
+2026-08-15 12:21:25,709 | INFO     | Ingested 4 valid event(s) from fixtures/threat_feed.csv
+2026-08-15 12:21:25,709 | INFO     | Total valid events ingested: 20
+2026-08-15 12:21:25,709 | INFO     | DUPLICATE IGNORED (content_hash=1978033f5ef5): VEND-ALPHA @ 2026-01-01T10:00:00Z from duplicates_and_late.csv:3
+2026-08-15 12:21:25,709 | INFO     | DUPLICATE IGNORED (content_hash=1978033f5ef5): VEND-ALPHA @ 2026-01-01T10:00:00Z from edr_alerts.csv:2
+2026-08-15 12:21:25,710 | INFO     | DUPLICATE IGNORED (content_hash=42f9b6b37fcf): VEND-THETA @ 2026-01-07T15:00:00Z from duplicates_and_late.csv:6
+2026-08-15 12:21:25,710 | INFO     | DUPLICATE IGNORED (content_hash=42f9b6b37fcf): VEND-THETA @ 2026-01-07T15:00:00Z from threat_feed.csv:5
+2026-08-15 12:21:25,710 | WARNING  | Risk drift of 70 points detected for VEND-BETA (Low -> High)
+2026-08-15 12:21:25,710 | WARNING  | Risk drift of 50 points detected for VEND-GAMMA (Low -> Medium)
+2026-08-15 12:21:25,710 | WARNING  | Risk drift of 45 points detected for VEND-DELTA (Low -> Medium)
+2026-08-15 12:21:25,710 | WARNING  | Risk drift of 85 points detected for VEND-EPSILON (Low -> High)
+2026-08-15 12:21:25,710 | WARNING  | Risk drift of 35 points detected for VEND-THETA (Low -> Medium)
+2026-08-15 12:21:25,710 | WARNING  | Risk drift of 42 points detected for VEND-IOTA (Low -> Medium)
+2026-08-15 12:21:25,710 | INFO     | Wrote output/VEND-ALPHA.json (final_risk_level=Low, final_risk_score=20)
+2026-08-15 12:21:25,711 | INFO     | Wrote output/VEND-BETA.json (final_risk_level=High, final_risk_score=70)
+2026-08-15 12:21:25,711 | INFO     | Wrote output/VEND-DELTA.json (final_risk_level=Medium, final_risk_score=45)
+2026-08-15 12:21:25,711 | INFO     | Wrote output/VEND-EPSILON.json (final_risk_level=High, final_risk_score=95)
+2026-08-15 12:21:25,711 | INFO     | Wrote output/VEND-GAMMA.json (final_risk_level=Medium, final_risk_score=50)
+2026-08-15 12:21:25,711 | INFO     | Wrote output/VEND-IOTA.json (final_risk_level=Medium, final_risk_score=42)
+2026-08-15 12:21:25,712 | INFO     | Wrote output/VEND-THETA.json (final_risk_level=Medium, final_risk_score=55)
+2026-08-15 12:21:25,712 | INFO     | Wrote output/VEND-ZETA.json (final_risk_level=Low, final_risk_score=0)
+2026-08-15 12:21:25,712 | INFO     | Summary written to output/summary.json
+2026-08-15 12:21:25,712 | INFO     | Combined audit trail written to output/audit_trail.jsonl
+2026-08-15 12:21:25,712 | INFO     | Risk-drift alerts written to output/alerts.json (6 alert(s))
+2026-08-15 12:21:25,712 | INFO     | Done. Processed 8 vendor(s).

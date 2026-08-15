@@ -1,0 +1,6 @@
+vendor_id,timestamp,event_type,event_data,risk_score
+VEND-ALPHA,2026-01-01T10:00:00Z,EDR,suspicious_process:powershell_encoded_cmd,20
+VEND-ALPHA,2026-01-01T10:00:00Z,EDR,suspicious_process:powershell_encoded_cmd,20
+VEND-THETA,2026-01-07T14:30:00Z,DNS,typosquat_domain_registered,35
+VEND-THETA,2026-01-07T15:00:00Z,IOC,c2_ip_match_in_netflow,55
+VEND-THETA,2026-01-07T15:00:00Z,IOC,c2_ip_match_in_netflow,55

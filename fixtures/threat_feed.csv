@@ -1,0 +1,5 @@
+vendor_id,timestamp,event_type,event_data,risk_score
+VEND-EPSILON,2026-01-05T09:00:00Z,OSINT,vendor_domain_listed_ioc_feed,10
+VEND-DELTA,2026-01-04T14:00:00Z,TTP,attributed_to_known_ransomware_affiliate,85
+VEND-ZETA,2026-01-06T11:00:00Z,TTP,dark_web_mention_of_data_for_sale,60
+VEND-THETA,2026-01-07T15:00:00Z,IOC,c2_ip_match_in_netflow,55

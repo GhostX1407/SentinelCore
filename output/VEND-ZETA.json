@@ -1,0 +1,75 @@
+{
+  "vendor_id": "VEND-ZETA",
+  "timeline": [
+    {
+      "timestamp": "2026-01-06T11:00:00Z",
+      "event_type": "TTP",
+      "event_data": "dark_web_mention_of_data_for_sale",
+      "risk_score": 60,
+      "risk_level": "Medium",
+      "decision": "ambiguous",
+      "reason": "conflicting risk_score AND conflicting event_type at identical timestamp; previous state retained pending analyst review",
+      "applied": true,
+      "vendor_risk_score_after": 0,
+      "vendor_risk_level_after": "Low",
+      "source": "threat_feed.csv:4",
+      "content_hash": "022ed9c6fbf24c33ac779d045dcd1e2de2b1cfcb0f9a651e86bf364e997c6aae"
+    },
+    {
+      "timestamp": "2026-01-06T11:00:00Z",
+      "event_type": "SSL",
+      "event_data": "cert_expired_replaced_self_signed",
+      "risk_score": 25,
+      "risk_level": "Low",
+      "decision": "ambiguous",
+      "reason": "conflicting risk_score AND conflicting event_type at identical timestamp; previous state retained pending analyst review",
+      "applied": true,
+      "vendor_risk_score_after": 0,
+      "vendor_risk_level_after": "Low",
+      "source": "recon_data.csv:5",
+      "content_hash": "b0682e885c2c0d54018f33bf4bb1ce9e067634c42cda325b7d19cd74178beb72"
+    }
+  ],
+  "audit_trail": [
+    {
+      "action": "reconciled",
+      "input_event": [
+        {
+          "vendor_id": "VEND-ZETA",
+          "timestamp": "2026-01-06T11:00:00Z",
+          "event_type": "TTP",
+          "event_data": "dark_web_mention_of_data_for_sale",
+          "risk_score": 60,
+          "source": "threat_feed.csv:4",
+          "content_hash": "022ed9c6fbf24c33ac779d045dcd1e2de2b1cfcb0f9a651e86bf364e997c6aae"
+        },
+        {
+          "vendor_id": "VEND-ZETA",
+          "timestamp": "2026-01-06T11:00:00Z",
+          "event_type": "SSL",
+          "event_data": "cert_expired_replaced_self_signed",
+          "risk_score": 25,
+          "source": "recon_data.csv:5",
+          "content_hash": "b0682e885c2c0d54018f33bf4bb1ce9e067634c42cda325b7d19cd74178beb72"
+        }
+      ],
+      "previous_state": {
+        "current_risk_level": "Low",
+        "current_risk_score": 0,
+        "last_updated": null
+      },
+      "new_state": {
+        "current_risk_level": "Low",
+        "current_risk_score": 0,
+        "last_updated": null
+      },
+      "timestamp": "2026-01-06T11:00:00Z",
+      "detail": "conflicting risk_score AND conflicting event_type at identical timestamp; previous state retained pending analyst review"
+    }
+  ],
+  "alerts": [],
+  "final_risk_level": "Low",
+  "final_risk_score": 0,
+  "last_updated": null,
+  "duplicates_ignored": 4
+}
