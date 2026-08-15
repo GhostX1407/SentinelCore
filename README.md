@@ -1,4 +1,4 @@
-# threat-intel-engine
+# SentinelCore Threat-intel-engine
 
 **Threat Intelligence Correlation Engine with Stateful Reconciliation and Temporal Evidence Resolution**
 
